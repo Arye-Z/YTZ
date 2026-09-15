@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">YTZ</string>
+    <string name="title_activity_main">YTZ</string>
+    <string name="package_name">com.ytz.kids</string>
+    <string name="custom_url_scheme">com.ytz.kids</string>
+</resources>

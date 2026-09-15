@@ -1,0 +1,21 @@
+{
+  "name": "YTZ Kids TV",
+  "short_name": "YTZ Kids",
+  "description": "סרטונים לילדים",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffdbd2",
+  "theme_color": "#ffdbd2",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "1024x486",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

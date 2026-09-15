@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📺</text></svg>" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <meta name="theme-color" content="#ffdbd2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="YTZ Kids TV" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>YTZ - סרטונים לילדים</title>
+  <!-- Google Fonts: Fredoka for a kids-friendly rounded playful font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/index-DRW5KUyt.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CijqqF9y.css">
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo">
+        <img src="/logo.png" alt="YTZ Logo" class="main-logo-img" />
+      </div>
+      <div class="header-actions">
+        <div class="search-container">
+          <input type="text" id="searchInput" placeholder="חפש סרטון..." aria-label="חיפוש סרטונים" dir="rtl" />
+          <span class="search-icon">🔍</span>
+        </div>
+        <button id="contactSystemBtn" class="request-btn contact-btn">פנייה למערכת ✉️</button>
+        <button id="requestVideoBtn" class="request-btn">בקש הוספת סרטון ➕</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal for Requesting a Video -->
+  <div class="request-overlay hidden" id="requestOverlay">
+    <div class="request-modal">
+      <button class="close-btn" id="closeRequestBtn" aria-label="סגור">&times;</button>
+      <h3>הצע סרטון חדש!</h3>
+      <p>מכיר סרטון טוב שמתאים לאתר? שלח לנו את הקישור:</p>
+      <input type="url" id="requestUrlInput" placeholder="הדבק כאן קישור מיוטיוב..." class="request-input" />
+      <button id="submitRequestBtn" class="submit-btn" disabled>שלח בקשה 🚀</button>
+      <p id="requestStatus" class="request-status"></p>
+    </div>
+  </div>
+
+  <!-- Modal for Contacting the System -->
+  <div class="request-overlay hidden" id="contactOverlay">
+    <div class="request-modal">
+      <button class="close-btn" id="closeContactBtn" aria-label="סגור">&times;</button>
+      <h3>פנייה למערכת ✉️</h3>
+      <p>יש לך בעיה, הצעה או שאלה? נשמח לשמוע!</p>
+      <input type="email" id="contactEmailInput" placeholder="אימייל לחזרה (חובה)..." class="request-input" required />
+      <textarea id="contactMessageInput" placeholder="כתוב את הודעתך כאן..." class="request-input" rows="4"
+        style="resize: vertical;"></textarea>
+
+      <div class="file-upload-wrapper">
+        <label for="contactFileInput" class="file-upload-label">
+          הוסף צילום מסך (לא חובה) 📸
+        </label>
+        <input type="file" id="contactFileInput" accept="image/*" class="hidden" />
+        <span id="fileNameDisplay" class="file-name-display"></span>
+      </div>
+      <button id="submitContactBtn" class="submit-btn" disabled>שלח הודעה 🚀</button>
+      <div class="whatsapp-contact">
+        <p>או דברו איתנו בוואטסאפ:</p>
+        <a href="https://wa.me/447463445501" target="_blank" class="whatsapp-btn">
+          <svg viewBox="0 0 24 24" width="24" height="24">
+            <path fill="currentColor"
+              d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01C17.18 3.03 14.69 2 12.04 2zm0 1.69c2.2 0 4.26.86 5.8 2.39 1.55 1.54 2.39 3.6 2.39 5.83 0 4.53-3.69 8.22-8.22 8.22-1.54 0-3.04-.43-4.34-1.24l-.31-.19-3.23.85.86-3.15-.22-.35c-.88-1.42-1.35-3.07-1.35-4.77 0-4.53 3.69-8.22 8.22-8.22zm4.75 6.47c-.26-.13-1.54-.76-1.78-.85-.24-.09-.41-.13-.58.13-.17.26-.66.85-.81 1.02-.15.17-.3.19-.56.06-.26-.13-1.1-.41-2.1-1.3-.78-.7-1.31-1.56-1.46-1.82-.15-.26-.02-.4.11-.53.12-.11.26-.3.39-.45.13-.15.17-.26.26-.43.09-.17.04-.32-.02-.45-.06-.13-.58-1.4-.79-1.92-.21-.51-.43-.44-.58-.45-.15 0-.32-.01-.5-.01s-.46.07-.7.32c-.24.26-.92.9-.92 2.2s.95 2.55 1.08 2.72c.13.17 1.86 2.84 4.5 3.98.63.27 1.12.43 1.51.55.63.2 1.21.17 1.67.1.51-.08 1.55-.64 1.77-1.26.22-.62.22-1.15.16-1.26-.06-.1-.22-.16-.48-.29z" />
+          </svg>
+          דברו איתנו בוואטסאפ
+        </a>
+      </div>
+      <p id="contactStatus" class="request-status"></p>
+    </div>
+  </div>
+
+  <main class="main-content" id="mainContent">
+    <div id="categoriesView">
+      <div class="loading">
+        <div class="spinner">🌟</div>
+        <span>מכינים את הקסם...</span>
+      </div>
+    </div>
+
+    <div id="videosView" class="hidden">
+      <div class="videos-header">
+        <button id="backBtn" class="back-btn" aria-label="חזור">
+          <span class="icon">➔</span> חזור לדף הבית
+        </button>
+        <h2 id="currentCategoryTitle" class="category-title">נושא</h2>
+      </div>
+      <div class="video-grid" id="categoryVideoGrid">
+        <!-- Videos will be injected here -->
+      </div>
+    </div>
+
+    <div id="searchView" class="hidden">
+      <div class="videos-header">
+        <button id="closeSearchBtn" class="back-btn" aria-label="סגור חיפוש">
+          <span class="icon">➔</span> חזור
+        </button>
+        <h2 class="category-title">תוצאות חיפוש</h2>
+      </div>
+      <div class="video-grid" id="searchVideoGrid">
+        <!-- Search results will be injected here -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal for Video Player -->
+  <div class="player-modal" id="playerModal" aria-hidden="true">
+    <div class="player-overlay" id="playerOverlay"></div>
+    <div class="player-content">
+      <button class="close-btn" id="closeBtn" aria-label="סגור">&times;</button>
+      <div class="iframe-container" id="iframeContainer">
+        <!-- iframe injected by JS -->
+      </div>
+      <!-- Custom Bottom Control Bar -->
+      <div class="custom-bar" id="customBar">
+        <button class="bar-btn" id="ctrlRewind" title="10 שניות אחורה">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26">
+            <path
+              d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8zm-1.11 9H10.1v-2.14H9V10.7h1.79v3.3zm3.17-1.12c0 .48-.11.85-.34 1.11-.23.27-.55.4-1 .4s-.76-.13-1-.4c-.23-.27-.35-.64-.35-1.12v-1.1c0-.49.12-.86.35-1.13.24-.26.57-.4 1-.4s.77.13 1 .4c.23.26.34.64.34 1.12v1.12zm-1.89-.04c0 .32.06.55.17.69.11.14.28.2.5.2s.39-.06.5-.2.17-.37.17-.68v-.93c0-.32-.06-.55-.17-.69-.11-.14-.28-.21-.5-.21s-.39.07-.5.21-.17.37-.17.69v.93z" />
+          </svg>
+        </button>
+        <button class="bar-btn bar-btn-big" id="ctrlPlayPause" title="הפעל/עצור">▶</button>
+        <button class="bar-btn" id="ctrlForward" title="10 שניות קדימה">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26">
+            <path
+              d="M18 13c0 3.31-2.69 6-6 6s-6-2.69-6-6 2.69-6 6-6v4l5-5-5-5v4c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8h-2zm-6.11 1H11.1v-2.14H10V10.7h1.79v3.3zm3.17-1.12c0 .48-.11.85-.34 1.11-.23.27-.55.4-1 .4s-.76-.13-1-.4c-.23-.27-.35-.64-.35-1.12v-1.1c0-.49.12-.86.35-1.13.24-.26.57-.4 1-.4s.77.13 1 .4c.23.26.34.64.34 1.12v1.12zm-1.89-.04c0 .32.06.55.17.69.11.14.28.2.5.2s.39-.06.5-.2.17-.37.17-.68v-.93c0-.32-.06-.55-.17-.69-.11-.14-.28-.21-.5-.21s-.39.07-.5.21-.17.37-.17.69v.93z" />
+          </svg>
+        </button>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <span class="time-display" id="timeDisplay" dir="ltr">0:00 / 0:00</span>
+        <div class="vol-control">
+          <button class="bar-btn" id="ctrlMute" title="השתק/בטל השתקה">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+          </button>
+          <input type="range" min="0" max="100" value="80" class="vol-slider" id="volSlider" title="עוצמת קול" />
+        </div>
+        <button class="bar-btn-speed" id="ctrlSpeed" title="מהירות הפעלה">1x</button>
+        <button class="bar-btn" id="ctrlFullscreen" title="מסך מלא">⛶</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 AZ פיתוח אפליקציות ובניית אתרים. כל הזכויות שמורות.</p>
+  </footer>
+
+</body>
+
+</html>
