@@ -36,6 +36,7 @@
       <nav class="tabs" role="tablist">
         <button class="tab active" data-tab="videos">בקשות לסרטונים <span class="badge" id="videosBadge">0</span></button>
         <button class="tab" data-tab="contacts">פניות משתמשים <span class="badge" id="contactsBadge">0</span></button>
+        <button class="tab" data-tab="library">סרטונים באתר <span class="badge" id="libraryBadge">0</span></button>
       </nav>
 
       <div class="panel" id="videosPanel">
@@ -58,6 +59,14 @@
           <button class="chip" data-status="all">הכל</button>
         </div>
         <div class="list" id="contactList"></div>
+      </div>
+
+      <div class="panel" id="libraryPanel" hidden>
+        <div class="filters library-filters">
+          <input type="text" id="librarySearch" placeholder="חיפוש לפי שם או קישור..." />
+          <select id="libraryCategory"></select>
+        </div>
+        <div id="libraryList"></div>
       </div>
     </section>
   </main>

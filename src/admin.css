@@ -193,6 +193,23 @@ select, input[type="text"] {
 }
 .toast.error { background: var(--red); }
 
+.library-filters input, .library-filters select { flex: 1; }
+.lib-cat { margin-bottom: 12px; }
+.lib-cat h3 { margin: 0 0 8px; font-size: 16px; }
+.muted { color: var(--muted); font-weight: 400; }
+.lib-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.lib-item img, .no-thumb.small { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; display: block; }
+.lib-text { flex: 1; min-width: 0; }
+.lib-title { font-weight: 500; }
+.lib-url { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.empty.small { padding: 10px; }
+
 @media (max-width: 640px) {
   .video-card { flex-direction: column; }
   .thumb, .thumb img, .no-thumb { width: 100%; flex-basis: auto; }
