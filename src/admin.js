@@ -4,7 +4,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, collection, doc, onSnapshot, updateDoc, serverTimestamp,
-  arrayUnion, FieldPath, query, orderBy,
+  arrayUnion, FieldPath, query, orderBy, runTransaction,
 } from 'firebase/firestore';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -121,6 +121,7 @@ const state = {
 };
 
 function startListeners() {
+  loadMetadata();
   unsubscribers.push(onSnapshot(configRef, (snap) => {
     const data = snap.data() || {};
     state.topics = data.topics || data.linksJson?.topics || {};
@@ -133,6 +134,7 @@ function startListeners() {
       });
     });
     renderVideos();
+    renderLibrary();
   }, (e) => showLoadError(e)));
 
   unsubscribers.push(onSnapshot(
@@ -166,6 +168,7 @@ document.querySelectorAll('.tab').forEach((tab) => {
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === tab));
     $('videosPanel').hidden = tab.dataset.tab !== 'videos';
     $('contactsPanel').hidden = tab.dataset.tab !== 'contacts';
+    $('libraryPanel').hidden = tab.dataset.tab !== 'library';
   });
 });
 
@@ -396,5 +399,107 @@ $('contactList').addEventListener('click', async (e) => {
   } catch (err) {
     console.error(err);
     toast(`הפעולה נכשלה: ${err?.code || err?.message}`, true);
+  }
+});
+
+// ---------- Videos on the site (delete) ----------
+
+let siteTitles = {};
+async function loadMetadata() {
+  try {
+    const res = await fetch('/videos_metadata.json', { cache: 'no-store' });
+    if (res.ok) siteTitles = await res.json();
+  } catch (e) { /* titles are optional */ }
+  renderLibrary();
+}
+
+function linkInfo(link) {
+  const url = typeof link === 'string' ? link : link?.url;
+  const id = link?.videoId || extractVideoID(url);
+  return { url, id, title: (id && siteTitles[id]) || link?.title || '' };
+}
+
+let libraryQuery = '';
+let libraryCategory = '';
+
+$('librarySearch').addEventListener('input', (e) => {
+  libraryQuery = e.target.value.trim().toLowerCase();
+  renderLibrary();
+});
+$('libraryCategory').addEventListener('change', (e) => {
+  libraryCategory = e.target.value;
+  renderLibrary();
+});
+
+function renderLibrary() {
+  const cats = Object.keys(state.topics).sort((a, b) => a.localeCompare(b, 'he'));
+  let total = 0;
+  cats.forEach((c) => { total += (state.topics[c] || []).length; });
+  $('libraryBadge').textContent = total;
+
+  if (libraryCategory && !cats.includes(libraryCategory)) libraryCategory = '';
+  $('libraryCategory').innerHTML = ['<option value="">כל הקטגוריות</option>',
+    ...cats.map((c) => `<option value="${esc(c)}"${c === libraryCategory ? ' selected' : ''}>${esc(c)} (${(state.topics[c] || []).length})</option>`),
+  ].join('');
+
+  const sections = (libraryCategory ? [libraryCategory] : cats).map((cat) => {
+    const links = Array.isArray(state.topics[cat]) ? state.topics[cat] : [];
+    const items = links.map((link, index) => ({ ...linkInfo(link), index }))
+      .filter((v) => !libraryQuery
+        || v.title.toLowerCase().includes(libraryQuery)
+        || (v.url || '').toLowerCase().includes(libraryQuery)
+        || (v.id || '').toLowerCase().includes(libraryQuery));
+    if (items.length === 0 && libraryQuery) return '';
+    const rows = items.map((v) => `
+      <div class="lib-item" data-cat="${esc(cat)}" data-index="${v.index}" data-vid="${esc(v.id || '')}" data-url="${esc(v.url || '')}">
+        ${v.id ? `<a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><img src="https://img.youtube.com/vi/${esc(v.id)}/default.jpg" alt="" loading="lazy" /></a>` : '<div class="no-thumb small">?</div>'}
+        <div class="lib-text">
+          <div class="lib-title">${esc(v.title || 'סרטון')}</div>
+          <a class="lib-url" href="${esc(v.url || '')}" target="_blank" rel="noopener">${esc(v.url || '')}</a>
+        </div>
+        <button class="btn danger-ghost" data-action="delete-video">מחק</button>
+      </div>`).join('');
+    return `
+      <section class="card lib-cat">
+        <h3>${esc(cat)} <span class="muted">(${links.length})</span></h3>
+        ${rows || '<div class="empty small">אין סרטונים בקטגוריה.</div>'}
+      </section>`;
+  }).join('');
+
+  $('libraryList').innerHTML = sections || '<div class="empty">לא נמצאו סרטונים.</div>';
+}
+
+$('libraryList').addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-action="delete-video"]');
+  if (!btn) return;
+  const row = btn.closest('.lib-item');
+  const { cat, vid, url } = row.dataset;
+  const title = row.querySelector('.lib-title').textContent;
+  if (!window.confirm(`למחוק את "${title}" מהקטגוריה "${cat}"?`)) return;
+
+  btn.disabled = true;
+  try {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(configRef);
+      const data = snap.data() || {};
+      const links = Array.isArray(data.topics?.[cat]) ? data.topics[cat] : [];
+      // Match by video id (or exact url) rather than index, in case the list changed meanwhile.
+      const next = links.filter((link) => {
+        const info = linkInfo(link);
+        return vid ? info.id !== vid : info.url !== url;
+      });
+      if (next.length === links.length) throw new Error('הסרטון כבר לא נמצא בקטגוריה');
+      tx.update(
+        configRef,
+        new FieldPath('topics', cat), next,
+        'updatedAt', serverTimestamp(),
+        'updatedFrom', 'admin',
+      );
+    });
+    toast('הסרטון נמחק מהאתר');
+  } catch (err) {
+    console.error(err);
+    toast(`המחיקה נכשלה: ${err?.code || err?.message}`, true);
+    btn.disabled = false;
   }
 });
