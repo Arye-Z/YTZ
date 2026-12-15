@@ -8,8 +8,8 @@
     ],
     "rewrites": [
       {
-        "source": "/admin",
-        "destination": "/admin.html"
+        "source": "/crw3ys1cbdud04",
+        "destination": "/crw3ys1cbdud04.html"
       },
       {
         "source": "**",
