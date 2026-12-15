@@ -4,16 +4,8 @@ import { getAnalytics } from "firebase/analytics";
 import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { App } from '@capacitor/app';
+import { firebaseConfig } from './firebase-config.js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyDVQgmC6Eqf548y69qbjDB5M_TwAsJVcE4",
-  authDomain: "ytz-kids-tv-2026.firebaseapp.com",
-  projectId: "ytz-kids-tv-2026",
-  storageBucket: "ytz-kids-tv-2026.firebasestorage.app",
-  messagingSenderId: "739330478943",
-  appId: "1:739330478943:web:406756e74e21624c7d9cea",
-  measurementId: "G-PJ03MYQK91"
-};
 
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
@@ -113,7 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (videoId && !seenIds.has(videoId)) {
           seenIds.add(videoId);
           uniqueIds.push(videoId);
-          allVideos.push({ id: videoId, title: videosMetadata[videoId] || 'סרטון', category: categoryName });
+          allVideos.push({ id: videoId, title: videosMetadata[videoId] || link?.title || 'סרטון', category: categoryName });
         }
       });
       if (uniqueIds.length > 0) categoriesMap.set(categoryName, uniqueIds);

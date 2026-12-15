@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>YTZ - ניהול</title>
+  <link rel="icon" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/admin.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="/logo.png" alt="" /> <span>ניהול YTZ</span></div>
+    <div class="user" id="userBox" hidden>
+      <span id="userEmail"></span>
+      <button class="btn ghost" id="signOutBtn">התנתק</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="center-card" id="loginView" hidden>
+      <h1>כניסת מנהל</h1>
+      <p>יש להתחבר עם חשבון Google המורשה.</p>
+      <button class="btn primary" id="signInBtn">התחברות עם Google</button>
+      <p class="error" id="loginError"></p>
+    </section>
+
+    <section class="center-card" id="loadingView">
+      <p>טוען...</p>
+    </section>
+
+    <section id="dashboard" hidden>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="videos">בקשות לסרטונים <span class="badge" id="videosBadge">0</span></button>
+        <button class="tab" data-tab="contacts">פניות משתמשים <span class="badge" id="contactsBadge">0</span></button>
+      </nav>
+
+      <div class="panel" id="videosPanel">
+        <div class="filters" id="videoFilters">
+          <button class="chip active" data-status="pending">ממתינות</button>
+          <button class="chip" data-status="approved">אושרו</button>
+          <button class="chip" data-status="rejected">נדחו</button>
+          <button class="chip" data-status="all">הכל</button>
+        </div>
+        <div class="list" id="videoList"></div>
+      </div>
+
+      <div class="panel" id="contactsPanel" hidden>
+        <div class="filters" id="contactFilters">
+          <button class="chip active" data-status="open">פתוחות</button>
+          <button class="chip" data-status="new">חדשות</button>
+          <button class="chip" data-status="in_progress">בטיפול</button>
+          <button class="chip" data-status="done">טופלו</button>
+          <button class="chip" data-status="irrelevant">לא רלוונטי</button>
+          <button class="chip" data-status="all">הכל</button>
+        </div>
+        <div class="list" id="contactList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>
