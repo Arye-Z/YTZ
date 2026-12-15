@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Suggested rules for the admin page. NOT deployed automatically:
+// paste into Firebase console → Firestore → Rules, after checking that
+// nothing else (for example an older dashboard) writes without signing in.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin = signed-in Google account whose verified email hashes to one of these
+    // (SHA-256 of the lowercase email, same list as src/admin.js).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() in [
+          '4e11756fd4e99a3b80dc61602104a60dd7590665b7883f8944a953494b542980'
+        ];
+    }
+
+    // Site content: public read, admin write.
+    match /ytzConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Visitors can submit a video request; only the admin can see or change them.
+    match /videoRequests/{id} {
+      allow create: if request.resource.data.status == 'pending';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Visitors can send a contact message; only the admin can see or change them
+    // (these contain users' email addresses).
+    match /systemContacts/{id} {
+      allow create: if request.resource.data.status == 'new';
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
